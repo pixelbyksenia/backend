@@ -14,7 +14,7 @@ import {
   export class UsersService {
     constructor(
       @InjectRepository(UserEntity)
-      private readonly usersRepository: Repository<UserEntity   >,
+      private readonly usersRepository: Repository<UserEntity>,
     ) {}
   
     async register(dto: RegisterUserDto) {
@@ -64,4 +64,19 @@ import {
         throw error;
       }
     }
+  async findByEmailWithPassword(email: string) {
+    return this.usersRepository
+      .createQueryBuilder('user')
+      .addSelect('user.passwordHash')
+      .where('user.email = :email', {
+        email: email.toLowerCase(),
+      })
+      .getOne();
   }
+  
+  async findById(id: string) {
+    return this.usersRepository.findOne({
+      where: { id },
+    });
+  }
+}
